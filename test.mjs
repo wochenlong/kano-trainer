@@ -91,3 +91,9 @@ test('复用实例 ID 导入时清除旧安装标记',async()=>{
   assert.equal(h.posts.length,0)
   assert.equal(h.data.size,0)
 })
+
+test('导入 Kano 创建的托管环境，保留原解释器',async()=>{
+  const files=['gui.py','mikazuki/app/application.py','mikazuki/app/api.py','.kano/venv/Scripts/python.exe']
+  const result=await app.discoverImport(root,fake(...files.map(f=>root+'/'+f)))
+  assert.equal(result.pythonPath,root+'/.kano/venv/Scripts/python.exe')
+})

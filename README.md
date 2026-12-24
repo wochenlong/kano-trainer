@@ -6,7 +6,7 @@
 这是独立开发的 Kano 插件，当前为本地验证版。面向 Kano 1.0.5、插件 SDK 1.4.0，配方声明支持 Windows 和 Linux x64。实际启动验证在 Windows x64 上完成。
 
 - **全新安装**　选择空目录。Kano 按配方浅克隆 [Next Trainer](https://github.com/wochenlong/lora-scripts-next) 的 main 分支，准备 Python 3.10.19 并安装 requirements.txt。新实例预设端口为 28011。
-- **导入已有实例**　选择含 gui.py 和 mikazuki/app 的应用根目录。插件依次查找 venv、.venv，找不到时需在 Kano 中指定已有解释器。导入不会自动重装主程序或 Kohya。默认端口为 28010。
+- **导入已有实例**　选择含 gui.py 和 mikazuki/app 的应用根目录。插件依次查找 venv、.venv、.kano/venv，找不到时需在 Kano 中指定已有解释器。导入不会自动重装主程序或 Kohya。默认端口为 28010。
 - **首次启动**　新装实例收到 launch:ready 后，插件核对本机地址并查询 Kohya。仅在 not_installed 时提交安装。请保持训练器运行，在任务页确认最终结果。提交失败可重启重试，任务已提交后若失败，请在引擎管理中手动修复。其他引擎由用户按需安装。
 
 插件启动完整的 gui.py，绑定 127.0.0.1，关闭外部浏览器自动打开、独立训练监控和 TensorBoard 监听，以免 Kano 选错端口。端口冲突时请修改实例端口。插件不提供 SSH 服务。
@@ -43,4 +43,18 @@ uv pip install --python .validation/trainer/venv/Scripts/python.exe -r .validati
 npm run smoke
 ```
 
-自动测试模拟 Kano 生命周期。仍需在 Kano 内验证新装路径变量替换、首次启动事件、Kohya 完整安装及重启、版本切换和环境修复操作。
+自动测试模拟 Kano 生命周期。以下结果来自 Windows x64 的 Kano 本地开发挂载，未验证 Linux 或实际训练。
+
+## Kano 联调记录
+
+| 操作 | 验证结果 |
+| --- | --- |
+| 空目录一键安装 | 主程序 v3.5.0、Python 3.10.19 和工作台依赖安装完成，解释器位于 .kano/venv |
+| 首次启动 | 仅提交一个 Kohya 任务，自检通过，PyTorch 2.7.0+cu128、CUDA 12.8、GPU 可用 |
+| 重新启动 | 引擎保持 ready，任务列表为空，安装状态、虚拟环境配置和 torch 入口文件时间戳均未改变 |
+| Git 更新 | 独立测试副本从 1a0eca7 经「版本与更新 → 立即更新」回到 f6c91fd，与 origin/main 一致 |
+| 主环境修复 | 删除测试环境的 toml 后，「重新检测环境」提示缺少 toml==0.10.2，启动时自动恢复，80 个包通过 uv pip check |
+| 引擎修复 | 中断安装后，在「设置 → 训练引擎 → Kohya-ss → 修复」恢复至 ready |
+| 导入现有 venv | 导入后启动成功，解释器、pyvenv.cfg、依赖目录、toml 和 gui.py 修改时间不变，无安装任务，Kohya 保持 not_installed |
+
+同一插件 ID 只启用一个开发挂载，避免重载时旧归档接管。多个实例请分别设置端口并点击「保存配置」后启动。首次安装和修复建议串行执行。实测两个实例共用 uv 缓存时，后一个任务等待 torch 锁 300 秒后超时。等前一个任务完成再点「修复」即可，无需手动删除锁或清空缓存。

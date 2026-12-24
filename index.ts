@@ -20,7 +20,7 @@ const install: InstallRecipe = {
 
 const port = 28010
 const join = (root: string, sub: string) => root.replace(/[\\/]+$/, '') + '/' + sub
-const candidates = (path: string) => ['venv', '.venv'].flatMap(dir =>
+const candidates = (path: string) => ['venv', '.venv', '.kano/venv'].flatMap(dir =>
   ['Scripts/python.exe', 'bin/python'].map(file => ({
     path: join(path, dir + '/' + file), isVenv: true
   })))
