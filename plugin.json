@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "next-trainer",
   "name": "Next Trainer",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "description": "内嵌 Next Trainer 训练工作台，支持数据集、打标和任务监控。新装自动初始化 Kohya，导入保留原环境。",
   "author": "Next Trainer",
   "homepage": "https://github.com/wochenlong/kano-trainer",

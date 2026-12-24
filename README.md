@@ -4,7 +4,9 @@
 
 在 Kano 里管理 [Next Trainer](https://github.com/wochenlong/lora-scripts-next) 实例，从整理数据集、批量打标到配置 LoRA 训练和查看任务进度，都可以在同一个窗口完成。
 
-**社区插件 · 0.3.0**　当前可从源码构建或导入本地测试包，尚未在 Kano 市场公开分发。
+**社区插件 · 1.0.0**　包名 `kano-plugin-next-trainer` · [更新日志](https://github.com/wochenlong/kano-trainer/blob/main/CHANGELOG.md) · [1.0.0 发布说明](https://github.com/wochenlong/kano-trainer/blob/main/docs/releases/1.0.0.md)
+
+在 Kano 的「资源市场 → 插件扩展 → 发现插件」中搜索包名。公开分发前或搜索尚未收录时，可按下方步骤本地安装。已加载插件的用户可直接选择新装或导入。
 
 已有训练环境？直接[导入现有目录](#选择新装或导入)，保留原来的 Python 和训练引擎。首次使用？选择「Next Trainer + Kohya」，启动后等待引擎就绪。
 
@@ -24,7 +26,7 @@
 
 已拿到本地测试包可直接从第 2 步开始。自行构建需要 Git、Node.js（建议使用 Node.js 24 LTS）和 npm。
 
-1. 在终端中运行以下命令，生成 `kano-plugin-next-trainer-0.3.0.tgz`。
+1. 在终端中运行以下命令，生成 `kano-plugin-next-trainer-1.0.0.tgz`。
 
    ```powershell
    git clone https://github.com/wochenlong/kano-trainer.git

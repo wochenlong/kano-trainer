@@ -6,7 +6,7 @@ import { definePlugin, type PluginApi, type InstallRecipe } from '@syncshio/kano
 const repo = 'https://github.com/wochenlong/lora-scripts-next'
 const install: InstallRecipe = {
   schemaVersion: 1, id: 'next-trainer-main', name: 'Next Trainer + Kohya', pluginId: 'next-trainer',
-  version: '0.3.0', kind: 'app',
+  version: '1.0.0', kind: 'app',
   platforms: [{ os: 'windows', arch: 'amd64' }, { os: 'linux', arch: 'amd64' }],
   install: {
     steps: [
