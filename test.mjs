@@ -156,3 +156,59 @@ test('市场列表与详情使用一致的作者并说明模型训练流程',()=
     assert.match(text,/LoRA/)
   }
 })
+
+test('权限和监听配置变化必须重新审查',()=>{
+  assert.deepEqual(json('plugin.json').permissions,{
+    fs:['read'],git:true,storage:true,http:true,python:true
+  })
+  const args=p.bindings().args
+  assert.deepEqual(args.find(a=>a.arg==='--host').values,[{literal:'127.0.0.1'}])
+  assert.deepEqual(args.find(a=>a.arg==='--port-conflict').values,[{literal:'error'}])
+  assert.equal(p.entry.script,'gui.py')
+  assert.equal(p.entry.type,'python')
+})
+
+test('服务地址缺失、端口或来源不符时不查询也不安装',async()=>{
+  const h=host()
+  let reads=0
+  h.api.http.get=async()=>{ reads++; return {status_code:500,body:'{}'} }
+  try {
+    await h.install('install')
+    for(const url of ['', 'http://127.0.0.1:28010/', 'https://127.0.0.1:28011/', 'http://example.invalid:28011/']){
+      await h.launch(url)
+    }
+    assert.equal(reads,0)
+    assert.equal(h.posts.length,0)
+    assert.equal(h.data.size,1)
+  } finally { h.dispose() }
+})
+
+test('导入实例不保留首次安装标记，也不查询安装接口',async()=>{
+  const h=host()
+  let reads=0
+  h.api.http.get=async()=>{ reads++; return {status_code:500,body:'{}'} }
+  try {
+    await h.install('install')
+    assert.deepEqual([...h.data],[['kohya-demo',true]])
+    await h.install('import')
+    await h.launch()
+    assert.equal(h.data.size,0)
+    assert.equal(reads,0)
+    assert.equal(h.posts.length,0)
+  } finally { h.dispose() }
+})
+
+test('依赖清单覆盖锁文件且没有新增未声明许可的条目',()=>{
+  const entries=Object.entries(json('package-lock.json').packages).filter(([path])=>path)
+  const rows=readFileSync(new URL('./docs/dependency-licenses.md',import.meta.url),'utf8')
+    .split(/\r?\n/).filter(row=>row.startsWith('| ['))
+  const expected=entries.map(([path,meta])=>{
+    const name=path.split('node_modules/').at(-1)
+    if(!meta.license) {
+      assert.equal(name,'@syncshio/kano-plugin-sdk')
+      assert.equal(meta.version,'1.5.0')
+    }
+    return '| ['+name+'](https://www.npmjs.com/package/'+name+'/v/'+meta.version+') | '+meta.version+' | '+(meta.license||'待确认')+' |'
+  })
+  assert.deepEqual(rows.sort(),expected.sort())
+})

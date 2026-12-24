@@ -104,10 +104,16 @@
 
 插件以本机回环地址启动完整的 `gui.py`，关闭外部浏览器自动弹出、独立训练监控和 TensorBoard 监听，避免 Kano 误选辅助端口。不提供独立 SSH 服务。
 
+## 安全与隐私
+
+请只导入可信的训练器目录。插件与 Kano 共享运行环境，Python 虚拟环境只隔离依赖。训练器新装跟踪上游 main 分支。
+
+[安全政策](https://github.com/wochenlong/kano-trainer/blob/main/SECURITY.md) · [隐私说明](https://github.com/wochenlong/kano-trainer/blob/main/PRIVACY.md) · [依赖来源](https://github.com/wochenlong/kano-trainer/blob/main/docs/dependencies.md)
+
 ## 反馈与许可
 
-在 [GitHub Issues](https://github.com/wochenlong/kano-trainer/issues) 反馈问题时，请注明系统、Kano、插件和训练器版本，说明是新装还是导入，并附复现步骤。分享日志前请遮盖用户名、私人路径、令牌及训练素材。
+安全问题请[私密报告](https://github.com/wochenlong/kano-trainer/security/advisories/new)，不要公开敏感细节。普通使用问题可在 [GitHub Issues](https://github.com/wochenlong/kano-trainer/issues) 反馈，请注明系统、Kano、插件和训练器版本，说明是新装还是导入，并附复现步骤。分享日志前请遮盖用户名、私人路径、令牌及训练素材。
 
-插件代码采用 Apache-2.0 许可证。训练器、引擎与模型各自适用其原有许可。
+本项目自有代码采用 Apache-2.0 许可证。第三方组件见[依赖许可清单](https://github.com/wochenlong/kano-trainer/blob/main/docs/dependency-licenses.md)。训练器、引擎与模型各自适用其原有许可。
 
 [市场发现机制](https://github.com/wochenlong/kano-trainer/blob/main/MARKET.md) · [Kano 插件 SDK](https://github.com/syncshio/kano-plugin-sdk) · [许可证](https://github.com/wochenlong/kano-trainer/blob/main/LICENSE)
