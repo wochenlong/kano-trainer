@@ -30,3 +30,19 @@ node smoke.mjs --ui
 ```
 
 默认烟雾测试与浏览器回归都使用 39217 端口，请依次运行。验证环境不需要安装训练引擎。
+
+
+## 检查本地归档
+
+在已准备上述验证实例和浏览器依赖的目录执行。使用当前版本生成的归档，避免选中旧包。
+
+```powershell
+npm run bundle
+$version = node -p "require('./package.json').version"
+New-Item -ItemType Directory -Force .validation/archive
+tar -xzf "kano-plugin-next-trainer-$version.tgz" -C .validation/archive
+node smoke.mjs --archive --original
+node smoke.mjs --archive --ui
+```
+
+GitHub Actions 在 Windows 和 Ubuntu 上运行类型检查、单元测试、打包和归档一致性检查。CI 不启动 Kano 或训练器，不发布软件包。文档和图片变更核对链接及展示即可。涉及安装、启动、宿主接口或权限的变更，再按影响范围安排桌面联调。

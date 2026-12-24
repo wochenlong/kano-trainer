@@ -29,9 +29,10 @@ export async function verifyUI(url) {
         for(const link of links){
           await page.goto(link)
           await page.locator('.app-content > *').first().waitFor()
-          if (link.endsWith('/dataset/tagger')) {
+          const shot = new Map([['/dataset/tagger','tagger'],['/settings/engines','engines'],['/tasks','tasks'],['/training','training']]).get(new URL(link).pathname)
+          if (shot) {
             await page.waitForTimeout(800)
-            await page.screenshot({path:'.validation/tagger.png'})
+            await page.screenshot({path:'.validation/'+shot+'.png'})
           }
           assert.equal(new URL(page.url()).pathname,new URL(link).pathname)
           console.log('OK',link)

@@ -1,10 +1,12 @@
-import plugin from './dist/entry.js'
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { setTimeout as wait } from 'node:timers/promises'
 
+const {default:plugin}=process.argv.includes('--archive')
+  ? await import('./.validation/archive/package/dist/entry.js')
+  : await import('./dist/entry.js')
 const cwd=fileURLToPath(new URL('./.validation/trainer/',import.meta.url))
 const config=await plugin.app.discoverImport(cwd,{fs:{exists:existsSync}})
 assert.ok(config?.pythonPath,'请先准备 .validation/trainer 和 venv')

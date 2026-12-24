@@ -69,6 +69,17 @@
 
 ![Next Trainer 智能打标页，含模型选择、标签设置和单图试标区](https://raw.githubusercontent.com/wochenlong/kano-trainer/main/docs/screenshots/tagger.png)
 
+<details>
+<summary>导入已有实例后，如何检查训练引擎？</summary>
+
+如果导入的环境还没有 Kohya，训练页会提示安装。先核对当前实例和解释器，再点击「管理」查看各引擎的状态。导入本身不会自动安装引擎。
+
+![训练页中的 LoRA 选项和引擎安装提示](https://raw.githubusercontent.com/wochenlong/kano-trainer/main/docs/screenshots/training.png)
+
+![训练引擎列表及按需安装入口](https://raw.githubusercontent.com/wochenlong/kano-trainer/main/docs/screenshots/engines.png)
+
+</details>
+
 以上截图来自独立验证实例的实际 WebUI，显存数字随机器负载变化。主题跟随 WebView 的系统配色，并尊重训练器已保存的偏好。Kano 单独设置的主题可能与 WebUI 不同。
 
 ### 切回原版页面
