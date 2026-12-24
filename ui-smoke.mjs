@@ -9,6 +9,8 @@ export async function verifyUI(url) {
       page.setDefaultTimeout(8000)
       await page.goto(url)
       await page.locator('.kn-home').waitFor()
+      await page.getByText('服务已连接',{exact:true}).waitFor()
+      await page.evaluate(()=>document.fonts.ready)
       await page.screenshot({path:'.validation/workspace-'+width+'.png'})
       assert.equal(await page.locator('.kn-grid a').count(),6)
       assert.equal(await page.locator('.home-showcase').isVisible(),false)
@@ -23,9 +25,19 @@ export async function verifyUI(url) {
         for(const link of links){
           await page.goto(link)
           await page.locator('.app-content > *').first().waitFor()
+          if (link.endsWith('/dataset/tagger')) {
+            await page.waitForTimeout(800)
+            await page.screenshot({path:'.validation/tagger.png'})
+          }
           assert.equal(new URL(page.url()).pathname,new URL(link).pathname)
           console.log('OK',link)
         }
+      }
+      if(width===390){
+        await page.route('**/api/system/resources',route=>route.abort())
+        await page.reload()
+        await page.getByText('状态暂不可用',{exact:true}).waitFor()
+        assert.equal(await page.locator('.kn-grid a').count(),6)
       }
       await page.close()
     }

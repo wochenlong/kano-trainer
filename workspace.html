@@ -25,14 +25,37 @@ html.dark { --sidebar: #19191d; --bg: #202024; --surface: #26262b; --border: #39
   padding: clamp(16px,4vw,44px); gap: 22px; max-width: 1100px; margin: auto;
 }
 .kn-home { margin: auto 0; color: var(--text-title); container-type: inline-size }
-.kn-home h1 { font-size: 23px; letter-spacing: -.04em; margin: 0 0 20px; font-weight: 650 }
+
+.kn-banner {
+  position:relative; isolation:isolate; overflow:hidden; margin-bottom:20px; padding:26px 30px;
+  border-radius:16px; color:white; background:linear-gradient(112deg,#211d32 12%,#382747 60%,#5f3962);
+}
+.kn-banner svg {position:absolute;right:0;top:0;height:100%;width:74%;z-index:-1}
+.kn-banner h1 {color:inherit;font-size:clamp(22px,4cqw,30px);line-height:1.3;margin:10px 0 18px;letter-spacing:.01em}
+.kn-banner b {display:flex;align-items:center;gap:8px;font:600 11px/1.5 system-ui;letter-spacing:.16em;color:#edcce4}
+.kn-banner b:before {content:"";width:15px;height:2px;background:#efabc9}
+.kn-status {display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;font-variant-numeric:tabular-nums;color:#f5eaf5}
+.kn-status span {display:flex;align-items:center;gap:8px}
+.kn-status span:first-child:before {content:"";width:7px;height:7px;border-radius:50%;background:#72dfb9}
+.kn-status span[data-offline]:before {background:#eebc85}
+@container (max-width:540px) {
+  .kn-banner {padding:18px}
+  .kn-banner svg {opacity:.5;width:58%}
+  .kn-status {font-size:12px;gap:6px 14px}
+}
+
 .kn-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px }
 .kn-grid a {
   display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px;
   padding: 18px; border-radius: 12px; text-decoration: none; color: inherit;
   border: 1px solid var(--border); background: var(--surface); font-size: 15px;
 }
-.kn-grid svg { width: 21px; height: 21px; color: var(--accent); margin-bottom: 10px }
+.kn-grid svg { box-sizing: content-box; width: 19px; height: 19px; padding: 9px; background: var(--accent-soft); border-radius: 11px; color: var(--accent); margin-bottom: 5px }
+.kn-grid a:is(:nth-child(2),:nth-child(4)) svg { color: #4874bc; background: #658edd1c }
+.kn-grid a:is(:nth-child(3),:nth-child(5)) svg { color: #248776; background: #43aa941a }
+.dark .kn-grid a:is(:nth-child(2),:nth-child(4)) svg { color: #96bbfa }
+.dark .kn-grid a:is(:nth-child(3),:nth-child(5)) svg { color: #7dd6c5 }
+.kn-grid a:focus-visible,.kn-home button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
 .kn-grid span { font-size: 17px; color: var(--text-soft); align-self: start }
 .kn-grid strong,.kn-grid small { grid-column: 1/-1 }
 .kn-grid small { color: var(--text-soft); font-size: 12px; line-height: 1.5 }
@@ -71,14 +94,56 @@ html.dark { --sidebar: #19191d; --bg: #202024; --surface: #26262b; --border: #39
     ['/tasks','任务','查看队列、日志与进度','M3 3v18h18M7 15l5-6 4 3 5-7'],
     ['/settings/engines','训练引擎','安装、检查与修复环境','M5 5h14v14H5ZM9 9h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3']
   ]
+  function banner() {
+    const curves = Array.from({length:40},(_,i) => {
+      const d = 'M0 '+(112+i)+' C160 '+(230-i*4)+' 210 '+(-78+i*7)+' 365 '+(101+i)+' S530 '+(40-i*3)+' 680 '+(32+i*4)
+      return '<path d="'+d+'" />'
+    }).join('')
+    return '<div class="kn-banner"><svg aria-hidden="true" viewBox="0 0 660 170" preserveAspectRatio="none" fill="none" stroke="url(#kn-wave)" stroke-width="1"><defs><linearGradient id="kn-wave"><stop stop-color="#9788fb" stop-opacity="0"/><stop offset=".48" stop-color="#ba96fc" stop-opacity=".68"/><stop offset="1" stop-color="#ffb2ce"/></linearGradient></defs>'+curves+'</svg><b>NEXT TRAINER</b><h1>训练工作台</h1><div class="kn-status"><span>连接中</span><span></span></div></div>'
+  }
+  let timer, pending
+  function stopPolling() {
+    clearTimeout(timer)
+    pending?.abort()
+    pending = undefined
+  }
+  async function refresh(nav) {
+    stopPolling()
+    if (!nav.isConnected || document.hidden) return
+    const controller = pending = new AbortController()
+    const timeout = setTimeout(()=>controller.abort(),5000)
+    try {
+      const response = await fetch('/api/system/resources',{signal:controller.signal,cache:'no-store'})
+      const body = await response.json()
+      if (!response.ok || body.status !== 'success') throw Error()
+      const gpu = body.data?.gpu
+      const [status, memory] = nav.querySelectorAll('.kn-status span')
+      status.removeAttribute('data-offline')
+      status.textContent = '服务已连接'
+      memory.textContent = gpu ? '显存  '+(gpu.vram_used_mb/1024).toFixed(1)+' / '+(gpu.vram_total_mb/1024).toFixed(1)+' GB' : ''
+    } catch {
+      if (pending !== controller) return
+      const [status, memory] = nav.querySelectorAll('.kn-status span')
+      status.setAttribute('data-offline','')
+      status.textContent = '状态暂不可用'
+      memory.textContent = ''
+    } finally {
+      clearTimeout(timeout)
+      if (pending === controller && nav.isConnected && !document.hidden) timer = setTimeout(()=>refresh(nav),8000)
+    }
+  }
+  document.addEventListener('visibilitychange',()=>{
+    const nav = document.querySelector('.kn-home')
+    if (nav) refresh(nav)
+  })
   function mount() {
     const home = document.querySelector('.home-page')
     if (!home || home.querySelector('.kn-home') || !home.querySelector('.home-showcase')) return
     const nav = document.createElement('nav')
     nav.className = 'kn-home'
     nav.setAttribute('aria-label','训练工作台')
-    nav.innerHTML = '<h1>训练工作台</h1><div class="kn-grid">' + links.map(([href,title,hint,path]) =>
-      '<a href="'+href+'"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg><span aria-hidden="true">↗</span><strong>'+title+'</strong><small>'+hint+'</small></a>'
+    nav.innerHTML = banner() + '<div class="kn-grid">' + links.map(([href,title,hint,path]) =>
+      '<a href="'+href+'"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg><span aria-hidden="true">→</span><strong>'+title+'</strong><small>'+hint+'</small></a>'
     ).join('') + '</div><button type="button" aria-expanded="false">展开原版首页</button>'
     const button = nav.querySelector('button')
     button.onclick = () => {
@@ -87,11 +152,13 @@ html.dark { --sidebar: #19191d; --bg: #202024; --surface: #26262b; --border: #39
       button.textContent = expand ? '收起原版首页' : '展开原版首页'
     }
     home.prepend(nav)
+    refresh(nav)
   }
   document.addEventListener('DOMContentLoaded', () => {
     mount()
     const app = document.getElementById('app')
     if (app) new MutationObserver(records => {
+      if (pending && !document.querySelector('.kn-home')) stopPolling()
       if (records.some(r => Array.from(r.addedNodes).some(n => n.nodeType === 1 && (n.matches('.home-page') || n.querySelector('.home-page'))))) mount()
     }).observe(app,{childList:true,subtree:true})
   })
