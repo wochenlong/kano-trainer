@@ -33,6 +33,12 @@ Kano 1.0.5、插件 0.3.0、Next Trainer 3.5.0、单张 RTX 3080 20 GB。使用�
 3. 使用同一服务的 /api/run 指定第 12 步的 resume 目录，启用 skip_until_initial_step，输出及日志另命名。未使用「重新排队」代替续训。日志确认恢复状态并跳过 12 步，进程以 0 退出。504 组 AdamW 状态的步数从 12 推进到 16、20、24。最终权重 756 个张量均为有限值。
 4. **待修复**　任务页最终显示 100% 和 12/20 步，metrics 接口返回 60%，最终 train_state.json 的 current_step 和权重 ss_steps 都是 16。训练器 vendor/sd-scripts/train_network.py 跳过一整轮后，用轮内余数 4 初始化 global_step 和进度条，导致分母为 24−4，累计记录为 4+12。实际完成了 12 次续训更新，优化器共 24 步。再次续训前应核对实际累计步数。未改动训练器或权重元数据。
 
+## SDK 1.5.0 构建回归
+
+- 在独立 Git 副本验证 SDK 1.5.0 后更新开发依赖和锁文件。保留清单中的 pluginSdk ^1.4.0 与 Kano ^1.0.5。使用相同换行符比较两个版本的入口脚本，仅新增 SDK 内部的 kano:git-mirror 标识初始化，插件没有调用该服务。
+- Windows x64、Node.js 26.13.1，npm ci 后类型检查、13 项测试、构建与归档检查通过。独立 Next Trainer 3.5.0 的原版启动、嵌入版 Edge 回归、Kohya 状态查询及安装计划预检均通过。预检不会安装引擎。
+- 上述 Kano 桌面联调和 LoRA 实训使用 SDK 1.4.0 构建的归档。1.5.0 构建包仍需在 Kano 客户端复测导入、首次启动及概览。
+
 ## 公开分发前
 
 - 已检查本地归档和 npm 打包预览，均仅含 LICENSE、README.md、dist/entry.js、package.json、plugin.json。保留 private=true。
