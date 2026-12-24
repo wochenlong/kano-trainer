@@ -1,13 +1,13 @@
 {
   "name": "kano-plugin-next-trainer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "private": true,
   "license": "Apache-2.0",
-  "author": "Next Trainer",
+  "author": {"name":"windsing","url":"https://www.npmjs.com/~windsing"},
   "repository": {"type":"git","url":"git+https://github.com/wochenlong/kano-trainer.git"},
   "homepage": "https://github.com/wochenlong/kano-trainer#readme",
-  "description": "Install or import Next Trainer in Kano and initialize Kohya on fresh installs",
+  "description": "在 Kano 里用 Next Trainer 完成模型训练全流程，从整理数据集、自动打标到配置参数、启动 LoRA 训练和跟踪进度。",
   "keywords": [
     "kano-plugin",
     "next-trainer"

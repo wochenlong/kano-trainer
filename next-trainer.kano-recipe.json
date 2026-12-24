@@ -3,7 +3,7 @@
   "id": "next-trainer-main",
   "name": "Next Trainer + Kohya",
   "pluginId": "next-trainer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "kind": "app",
   "platforms": [
     {

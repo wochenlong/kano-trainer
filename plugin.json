@@ -2,9 +2,9 @@
   "manifestVersion": 1,
   "id": "next-trainer",
   "name": "Next Trainer",
-  "version": "1.0.0",
-  "description": "内嵌 Next Trainer 训练工作台，支持数据集、打标和任务监控。新装自动初始化 Kohya，导入保留原环境。",
-  "author": "Next Trainer",
+  "version": "1.0.1",
+  "description": "在 Kano 里用 Next Trainer 完成模型训练全流程。整理数据集、自动打标、选择底模并配置训练参数，启动 LoRA 训练后可实时查看进度和 Loss 曲线。支持一键安装或导入已有训练环境。",
+  "author": "windsing",
   "homepage": "https://github.com/wochenlong/kano-trainer",
   "engines": {
     "kano": "^1.0.5",

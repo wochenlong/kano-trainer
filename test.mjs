@@ -145,3 +145,14 @@ test('插件默认头像随归档内嵌，无需联网或本机图片路径',()=
   assert.equal(app.icon,'data:image/webp;base64,'+bytes.toString('base64'))
   assert.ok(bytes.length < 32768)
 })
+
+test('市场列表与详情使用一致的作者并说明模型训练流程',()=>{
+  const pkg=json('package.json')
+  const manifest=json('plugin.json')
+  assert.equal(pkg.author.name,'windsing')
+  assert.equal(manifest.author,pkg.author.name)
+  for(const text of [pkg.description,manifest.description]){
+    assert.match(text,/Kano.*Next Trainer.*模型训练全流程/)
+    assert.match(text,/LoRA/)
+  }
+})
