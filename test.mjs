@@ -139,3 +139,9 @@ test('仅在同一实例切换布局时提示刷新，不触发引擎安装',asy
   assert.equal(h.posts.length,0)
   h.dispose()
 })
+
+test('插件默认头像随归档内嵌，无需联网或本机图片路径',()=>{
+  const bytes=readFileSync(new URL('./assets/next-trainer.webp',import.meta.url))
+  assert.equal(app.icon,'data:image/webp;base64,'+bytes.toString('base64'))
+  assert.ok(bytes.length < 32768)
+})

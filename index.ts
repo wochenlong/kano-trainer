@@ -1,3 +1,4 @@
+import trainerIcon from './assets/next-trainer.webp?inline'
 import { Overview } from './overview'
 import { prelude } from './embed'
 import { definePlugin, type PluginApi, type InstallRecipe } from '@syncshio/kano-plugin-sdk'
@@ -92,8 +93,8 @@ export default definePlugin({
       presets: [{ id: 'stable', name: '稳定版', branch: 'main', isRecommended: true }],
       getChangelogUrl: () => repo + '/releases'
     },
-    icon: 'i-lucide-brain-circuit',
-    color: '#b35b9a',
+    icon: trainerIcon,
+    color: '#f4b4c7',
     identifiers: [
       { type: 'file', pattern: 'mikazuki/app/application.py', weight: 30 },
       { type: 'git-remote', pattern: 'wochenlong/lora-scripts-next', weight: 30 }
