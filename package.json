@@ -1,0 +1,36 @@
+{
+  "name": "kano-plugin-next-trainer",
+  "version": "0.2.3",
+  "type": "module",
+  "private": true,
+  "description": "Install or import Next Trainer in Kano and initialize Kohya on fresh installs",
+  "keywords": [
+    "kano-plugin",
+    "next-trainer"
+  ],
+  "files": [
+    "plugin.json",
+    "dist",
+    "kano-release.json"
+  ],
+  "kano": {
+    "manifest": "plugin.json"
+  },
+  "scripts": {
+    "build": "kano-plugin build",
+    "check": "kano-plugin check --dist",
+    "bundle": "kano-plugin pack",
+    "test": "node --test test.mjs",
+    "pretest": "npm run build",
+    "smoke": "node smoke.mjs",
+    "typecheck": "tsc --noEmit --skipLibCheck --moduleResolution bundler --module esnext --target es2022 index.ts"
+  },
+  "peerDependencies": {
+    "vue": "^3.4.0"
+  },
+  "devDependencies": {
+    "@syncshio/kano-plugin-sdk": "1.4.0",
+    "vite": "^8.3.1",
+    "typescript": "^5.9.0"
+  }
+}

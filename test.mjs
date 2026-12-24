@@ -1,0 +1,93 @@
+import plugin from './dist/entry.js'
+import assert from 'node:assert/strict'
+const app=plugin.app
+const fake = (...names)=>({fs:{exists:async path=>names.includes(path)}})
+const root='/opt/next trainer'
+const linux=fake(...['gui.py','mikazuki/app/application.py','mikazuki/app/api.py','.venv/bin/python'].map(s=>root+'/'+s))
+assert.equal((await app.discoverImport(root,linux)).pythonPath,root+'/.venv/bin/python')
+assert.equal(await app.discoverImport(root,fake(root+'/gui.py')),null)
+const p=app.launchProvider
+assert.equal(p.getWebViewUrl({port:30001}),'http://127.0.0.1:30001')
+
+import test from 'node:test'
+import { readFileSync } from 'node:fs'
+const json = name => JSON.parse(readFileSync(new URL(name, import.meta.url),'utf8'))
+test('安装配方与构建产物一致，仅克隆主程序并安装工作台依赖',()=>{
+  const recipe=json('next-trainer.kano-recipe.json')
+  assert.deepEqual(plugin.recipes,[recipe])
+  for(const file of ['package.json','plugin.json']) assert.equal(json(file).version,recipe.version)
+  const [git,env,pip]=recipe.install.steps
+  assert.deepEqual(recipe.install.steps.map(s=>s.type),['git.clone','python.ensureEnvironment','pip.installRequirements'])
+  assert.equal(git.params.url,app.versionProvider.recommendedRemotes[0].url)
+  assert.equal(git.params.branch,app.versionProvider.defaultBranch)
+  assert.equal(env.params.app_path,git.params.path)
+  assert.equal(pip.params.python_path,recipe.install.result.pythonPath)
+  assert.equal(pip.params.requirements_path,git.params.path+'/requirements.txt')
+  assert.equal(p.dependencies.files[0].path,'requirements.txt')
+})
+test('Windows 中文路径、尾部反斜杠和已有环境',async()=>{
+  const path='D:/训练 项目'
+  const files=['gui.py','mikazuki/app/application.py','mikazuki/app/api.py','venv/Scripts/python.exe']
+  const result=await app.discoverImport(path+'\\',fake(...files.map(f=>path+'/'+f)))
+  assert.equal(result.pythonPath,path+'/venv/Scripts/python.exe')
+})
+
+function host(){
+  const instance={id:'demo',pluginId:'next-trainer'}
+  const data=new Map(), posts=[], warnings=[]
+  let ready,dispose
+  const reply=data=>({status_code:200,body:JSON.stringify({status:'success',data})})
+  const api={
+    apps:{list:()=>[instance],getParams:()=>({port:28011})},
+    storage:{get:k=>data.get(k),set:(k,v)=>data.set(k,v),delete:k=>data.delete(k)},
+    appLifecycle:{on:(name,fn)=>{assert.equal(name,'launch:ready');ready=fn;return {dispose(){ready=null}}}},
+    onDispose:fn=>dispose=fn,
+    http:{get:async()=>reply({state:'not_installed'}),postJson:async(...args)=>{posts.push(args);return reply({task_id:'t'})}},
+    ui:{toast:{info(){},warning:(...args)=>warnings.push(args)}}
+  }
+  plugin.activate(api)
+  return {api,data,posts,warnings,dispose,install:mode=>app.onInstalled({app:instance,mode,api}),
+    launch:(webUrl='http://127.0.0.1:28011/',appId='demo')=>ready({appId,webUrl})}
+}
+test('仅新装实例触发一次，忽略其他实例和重复事件',async()=>{
+  const h=host()
+  await h.install('import')
+  await h.launch()
+  await h.install('apply')
+  await h.launch()
+  await h.install('install')
+  await h.launch(undefined,'other')
+  assert.equal(h.posts.length,0)
+  await Promise.all([h.launch(),h.launch()])
+  await h.launch()
+  assert.deepEqual(h.posts,[['http://127.0.0.1:28011/api/engines/kohya/install',{dry_run:false}]])
+  assert.equal(h.data.size,0)
+  h.dispose()
+})
+test('地址不符和提交失败保留重试标记',async()=>{
+  const h=host()
+  await h.install('install')
+  await h.launch('http://127.0.0.1:28010/')
+  assert.equal(h.posts.length,0)
+  h.api.http.postJson=async()=>({status_code:500,body:'{}'})
+  await h.launch()
+  assert.equal(h.warnings.length,2)
+  assert.equal(h.data.size,1)
+})
+for(const state of ['ready','installing','broken'])test('已有状态 '+state+' 不重复安装',async()=>{
+  const h=host()
+  await h.install('install')
+  h.api.http.get=async()=>({status_code:200,body:JSON.stringify({status:'success',data:{state}})})
+  await h.launch()
+  assert.equal(h.posts.length,0)
+  assert.equal(h.warnings.length,state==='broken'?1:0)
+})
+
+test('复用实例 ID 导入时清除旧安装标记',async()=>{
+  const h=host()
+  await h.install('install')
+  await h.install('import')
+  await h.launch()
+  assert.equal(h.posts.length,0)
+  assert.equal(h.data.size,0)
+})

@@ -1,0 +1,30 @@
+{
+  "manifestVersion": 1,
+  "id": "next-trainer",
+  "name": "Next Trainer",
+  "version": "0.2.3",
+  "description": "新装 Next Trainer 后首次启动自动安装 Kohya。导入现有目录保留原有环境。",
+  "author": "Next Trainer",
+  "homepage": "https://github.com/wochenlong/lora-scripts-next",
+  "engines": {
+    "kano": "^1.0.5",
+    "pluginSdk": "^1.4.0"
+  },
+  "runtime": {
+    "entry": "./dist/entry.js"
+  },
+  "permissions": {
+    "fs": [
+      "read"
+    ],
+    "git": true,
+    "storage": true,
+    "http": true,
+    "python": true
+  },
+  "keywords": [
+    "kano-plugin",
+    "lora",
+    "next-trainer"
+  ]
+}
