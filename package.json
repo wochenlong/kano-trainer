@@ -3,6 +3,10 @@
   "version": "0.3.0",
   "type": "module",
   "private": true,
+  "license": "Apache-2.0",
+  "author": "Next Trainer",
+  "repository": {"type":"git","url":"git+https://github.com/wochenlong/kano-trainer.git"},
+  "homepage": "https://github.com/wochenlong/kano-trainer#readme",
   "description": "Install or import Next Trainer in Kano and initialize Kohya on fresh installs",
   "keywords": [
     "kano-plugin",
@@ -10,7 +14,7 @@
   ],
   "files": [
     "plugin.json",
-    "dist",
+    "dist/entry.js",
     "kano-release.json"
   ],
   "kano": {

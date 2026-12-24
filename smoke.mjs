@@ -10,8 +10,9 @@ const config=await plugin.app.discoverImport(cwd,{fs:{exists:existsSync}})
 assert.ok(config?.pythonPath,'请先准备 .validation/trainer 和 venv')
 const p=plugin.app.launchProvider
 const port=39217
-const url=p.getWebViewUrl({port})
+
 const original=process.argv.includes('--original')
+const url=p.getWebViewUrl({port,kanoEmbed:!original})
 const args=[...p.entry.prelude({params:{kanoEmbed:!original}}),p.entry.script,p.params[0].cli.arg,String(port),
   ...p.bindings().args.flatMap(a=>[a.arg,...(a.values||[]).map(x=>x.literal)])]
 const child=spawn(config.pythonPath,args,{cwd,windowsHide:true,stdio:'inherit'})
@@ -28,7 +29,7 @@ try {
   assert.match(html,/<html/i)
   assert.equal(html.includes('kano-next'),!original)
   if(process.argv.includes('--ui')) await (await import('./ui-smoke.mjs')).verifyUI(url)
-  const base=url+'/api/engines/kohya/'
+  const base=new URL(url).origin+'/api/engines/kohya/'
   const status=await (await fetch(base+'status')).json()
   console.log('Kohya',status.status,status.data?.state)
   assert.equal(status.status,'success')

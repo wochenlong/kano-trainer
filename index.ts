@@ -42,14 +42,22 @@ export default definePlugin({
       icon: 'i-lucide-activity', component: Overview,
       visibleWhen: ({app}) => app?.pluginId === 'next-trainer'
     })
+    const lastMode = new Map<string, boolean>()
     const busy = new Set<string>()
     const subscription = api.appLifecycle.on('launch:ready', async ({appId, webUrl}) => {
       if (busy.has(appId) || !api.apps.list().some(a => a.id === appId && a.pluginId === 'next-trainer')) return
       busy.add(appId)
       const key = 'kohya-' + appId
       try {
+        const params = api.apps.getParams(appId)
+        const embedded = params.kanoEmbed !== false
+        if (lastMode.has(appId) && lastMode.get(appId) !== embedded) {
+          api.ui.toast.info(embedded ? '已启用 Kano 嵌入模式' : '已切换至原版布局',
+            '若仍显示旧页面，请先保存工作，再点击地址栏旁的「刷新 WebUI」。')
+        }
+        lastMode.set(appId, embedded)
         if (!await api.storage.get(key)) return
-        const target = 'http://127.0.0.1:' + Number(api.apps.getParams(appId).port ?? port)
+        const target = 'http://127.0.0.1:' + Number(params.port ?? port)
         if (!webUrl || new URL(webUrl).origin !== target) throw Error('未确认训练器本机地址')
         const base = target + '/api/engines/kohya/'
         const unpack = (res: {status_code:number,body:string}) => {
@@ -107,7 +115,7 @@ export default definePlugin({
       params: [{ id:'port', label:'Web UI 端口', group:'server', type:'number',
         min:1024, max:65535, integer:true, default:port,
         cli:{arg:'--port',format:'value',when:'always'} },
-        {id:'kanoEmbed',label:'Kano 嵌入模式',group:'server',type:'boolean',default:true,cli:()=>[]}],
+        {id:'kanoEmbed',label:'Kano 嵌入模式',description:'保存配置并重启实例。若仍显示旧页面，请点击地址栏旁的「刷新 WebUI」。',group:'server',type:'boolean',default:true,cli:()=>[]}],
       ownedArgs: ['--host','--no-open-browser','--port-conflict','--skip-prepare-environment','--disable-train-monitor','--disable-tensorboard'],
       bindings: () => ({ args: [
         {arg:'--host',format:'values',values:[{literal:'127.0.0.1'}],when:'always'},

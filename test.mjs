@@ -123,3 +123,19 @@ test('仅为 Next Trainer 注册概览并在停止时释放订阅',()=>{
   cleanup()
   assert.ok(disposed)
 })
+
+test('仅在同一实例切换布局时提示刷新，不触发引擎安装',async()=>{
+  const h=host()
+  const messages=[]
+  h.api.ui.toast.info=(title,body)=>messages.push([title,body])
+  await h.launch()
+  await h.launch()
+  assert.equal(messages.length,0)
+  h.api.apps.getParams=()=>({port:28011,kanoEmbed:false})
+  await h.launch()
+  await h.launch()
+  assert.equal(messages.length,1)
+  assert.match(messages[0][1],/刷新 WebUI/)
+  assert.equal(h.posts.length,0)
+  h.dispose()
+})

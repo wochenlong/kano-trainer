@@ -20,6 +20,10 @@ export async function verifyUI(url) {
       await page.waitForFunction(dark=>document.documentElement.classList.contains('dark')===dark,colorScheme!=='dark')
       await page.locator('.kn-home button').click()
       assert.ok(await page.locator('.home-showcase').isVisible())
+      await page.waitForFunction(()=>document.querySelector('.home-showcase').getBoundingClientRect().top < innerHeight * 0.55)
+      await page.locator('.kn-home button').click()
+      await page.waitForFunction(()=>document.querySelector('.kn-banner').getBoundingClientRect().top >= 0)
+      assert.equal(await page.locator('.home-showcase').isVisible(),false)
       if(width===1140){
         const links=await page.locator('.kn-grid a').evaluateAll(nodes=>nodes.map(n=>n.href))
         for(const link of links){

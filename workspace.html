@@ -60,6 +60,7 @@ html.dark { --sidebar: #19191d; --bg: #202024; --surface: #26262b; --border: #39
 .kn-grid strong,.kn-grid small { grid-column: 1/-1 }
 .kn-grid small { color: var(--text-soft); font-size: 12px; line-height: 1.5 }
 .kn-grid a:hover,.kn-grid a:focus-visible { border-color: var(--accent); background: var(--accent-soft) }
+.kn-home,.kn-home button { scroll-margin-top: calc(var(--kn-top, 0px) + 16px) }
 .kn-home button { margin-top: 20px; background: none; border: none; padding: 6px 0; color: var(--text-soft); cursor: pointer }
 .kn-home button:hover { color: var(--accent) }
 .kn-home:has([aria-expanded="false"]) ~ .home-showcase { display: none }
@@ -146,10 +147,15 @@ html.dark { --sidebar: #19191d; --bg: #202024; --surface: #26262b; --border: #39
       '<a href="'+href+'"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg><span aria-hidden="true">→</span><strong>'+title+'</strong><small>'+hint+'</small></a>'
     ).join('') + '</div><button type="button" aria-expanded="false">展开原版首页</button>'
     const button = nav.querySelector('button')
+    const showcase = home.querySelector('.home-showcase')
+    if (!showcase.id) showcase.id = 'kn-original-home'
+    button.setAttribute('aria-controls',showcase.id)
     button.onclick = () => {
       const expand = button.getAttribute('aria-expanded') === 'false'
       button.setAttribute('aria-expanded',String(expand))
       button.textContent = expand ? '收起原版首页' : '展开原版首页'
+      const target = expand ? button : nav
+      target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
     }
     home.prepend(nav)
     refresh(nav)

@@ -65,12 +65,12 @@ export const Overview = defineComponent({
     onMounted(poll)
     onBeforeUnmount(() => { disposed = true; clearTimeout(timer) })
     return () => message.value ? h('span', {style:{opacity:0.72}},message.value) :
-      h('div', {style:{display:'flex',flexWrap:'wrap',alignItems:'center',gap:'14px'}}, [
+      h('div', {style:{display:'flex',flexWrap:'wrap',alignItems:'center',gap:'14px',padding:'14px 16px',border:'1px solid color-mix(in srgb,currentColor 12%,transparent)',borderRadius:'14px'}}, [
         ...rows.value.map(([label,value]) => h('div',{style:{flex:'1 0 112px'}},[
           h('div',{style:{fontSize:'12px',opacity:0.7,marginBottom:'4px'}},label),
           h('strong',{style:{fontSize:'14px',fontWeight:600}},value)
         ])),
-        h('button',{type:'button',style:{border:'1px solid currentColor',borderRadius:'8px',padding:'6px 12px',color:'inherit',background:'transparent',cursor:'pointer'},
+        h('button',{type:'button',style:{border:'1px solid color-mix(in srgb,currentColor 16%,transparent)',borderRadius:'8px',padding:'6px 12px',color:'inherit',background:'color-mix(in srgb,currentColor 5%,transparent)',cursor:'pointer'},
           onClick:()=>props.api.app.switchTab('webview')},'打开工作台')
       ])
   }
