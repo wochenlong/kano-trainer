@@ -1,6 +1,6 @@
 {
   "name": "kano-plugin-next-trainer",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "type": "module",
   "private": true,
   "description": "Install or import Next Trainer in Kano and initialize Kohya on fresh installs",

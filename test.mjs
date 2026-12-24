@@ -38,6 +38,7 @@ function host(){
   let ready,dispose
   const reply=data=>({status_code:200,body:JSON.stringify({status:'success',data})})
   const api={
+    contribute:{slot(){}},
     apps:{list:()=>[instance],getParams:()=>({port:28011})},
     storage:{get:k=>data.get(k),set:(k,v)=>data.set(k,v),delete:k=>data.delete(k)},
     appLifecycle:{on:(name,fn)=>{assert.equal(name,'launch:ready');ready=fn;return {dispose(){ready=null}}}},
@@ -96,4 +97,29 @@ test('导入 Kano 创建的托管环境，保留原解释器',async()=>{
   const files=['gui.py','mikazuki/app/application.py','mikazuki/app/api.py','.kano/venv/Scripts/python.exe']
   const result=await app.discoverImport(root,fake(...files.map(f=>root+'/'+f)))
   assert.equal(result.pythonPath,root+'/.kano/venv/Scripts/python.exe')
+})
+
+test('嵌入模式仅改变当前启动进程，关闭时沿用 gui.py',()=>{
+  assert.deepEqual(p.entry.prelude({params:{kanoEmbed:false}}),['-u'])
+  assert.equal(p.entry.script,'gui.py')
+  assert.deepEqual(p.params.find(v=>v.id==='kanoEmbed').cli(true),[])
+  const args=p.entry.prelude({params:{}})
+  assert.deepEqual(args.slice(0,2),['-u','-c'])
+  assert.match(args[2],/MIKAZUKI_FRONTEND_DIST/)
+  assert.match(args[2],/dataset\/tagger/)
+  assert.ok(args[2].length<24000)
+})
+
+test('仅为 Next Trainer 注册概览并在停止时释放订阅',()=>{
+  let slot,cleanup,disposed=false
+  plugin.activate({
+    contribute:{slot:value=>slot=value},
+    appLifecycle:{on:()=>({dispose(){disposed=true}})},
+    onDispose:fn=>cleanup=fn
+  })
+  assert.equal(slot.slot,'app:overview:sections')
+  assert.equal(slot.visibleWhen({}),false)
+  assert.equal(slot.visibleWhen({app:{pluginId:'next-trainer'}}),true)
+  cleanup()
+  assert.ok(disposed)
 })

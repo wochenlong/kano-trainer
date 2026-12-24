@@ -1,0 +1,99 @@
+<style id="kano-next">
+html:root {
+  --radius-sm: 6px; --radius: 9px; --radius-lg: 12px; --radius-xl: 14px;
+  --sidebar-width: 158px;
+}
+html:not(.dark) {
+  --sidebar: #f7f7f9; --bg: #fff; --surface: #fff; --border: #e6e6eb;
+  --text-title: #202027; --accent: #99467e; --accent-soft: #f7eaf3;
+}
+html.dark { --sidebar: #19191d; --bg: #202024; --surface: #26262b; --border: #393940 }
+.app-shell .brand { min-height: 54px; padding: 10px 12px; gap: 8px }
+.app-shell .brand-mark { width: 22px; height: 22px }
+.app-shell .brand strong { font-size: 13px }
+.app-shell .brand small { display: none }
+.app-shell .navigation { padding: 12px 8px; overflow-y: auto; scrollbar-width: thin }
+.app-shell .navigation .nav-link {
+  min-height: 38px; padding: 7px 10px; margin: 0 0 4px; gap: 9px;
+  border-radius: 9px; font-size: 13px; color: var(--text-soft);
+}
+.app-shell .navigation .nav-link.active { color: var(--text-title); background: var(--surface-inset) }
+.app-shell .sidebar-footer { padding: 10px; flex-wrap: wrap }
+.app-shell .app-content { min-width: 0 }
+.app-shell .home-page:has(.kn-home) {
+  min-height: calc(100dvh - var(--kn-top, 0px)); align-items: stretch;
+  padding: clamp(16px,4vw,44px); gap: 22px; max-width: 1100px; margin: auto;
+}
+.kn-home { margin: auto 0; color: var(--text-title); container-type: inline-size }
+.kn-home h1 { font-size: 23px; letter-spacing: -.04em; margin: 0 0 20px; font-weight: 650 }
+.kn-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px }
+.kn-grid a {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px;
+  padding: 18px; border-radius: 12px; text-decoration: none; color: inherit;
+  border: 1px solid var(--border); background: var(--surface); font-size: 15px;
+}
+.kn-grid svg { width: 21px; height: 21px; color: var(--accent); margin-bottom: 10px }
+.kn-grid span { font-size: 17px; color: var(--text-soft); align-self: start }
+.kn-grid strong,.kn-grid small { grid-column: 1/-1 }
+.kn-grid small { color: var(--text-soft); font-size: 12px; line-height: 1.5 }
+.kn-grid a:hover,.kn-grid a:focus-visible { border-color: var(--accent); background: var(--accent-soft) }
+.kn-home button { margin-top: 20px; background: none; border: none; padding: 6px 0; color: var(--text-soft); cursor: pointer }
+.kn-home button:hover { color: var(--accent) }
+.kn-home:has([aria-expanded="false"]) ~ .home-showcase { display: none }
+@container (max-width: 690px) { .kn-grid { grid-template-columns: repeat(2,minmax(0,1fr)) } }
+@container (max-width: 420px) {
+  .kn-grid { grid-template-columns: 1fr; gap: 8px }
+  .kn-grid a { grid-template-columns: auto 1fr auto; padding: 12px; gap: 12px }
+  .kn-grid svg { margin: 0 }
+  .kn-grid strong { grid-column: 2; grid-row: 1 }
+  .kn-grid small { display: none }
+}
+@media (max-width: 900px) {
+  html:root { --sidebar-width: min(240px,85vw); --kn-top: 44px }
+  .app-shell .mobile-header { height: 44px; padding: 0 12px }
+}
+</style>
+<script>
+(() => {
+  // Mirror the WebView color scheme without changing standalone preferences.
+  const scheme = matchMedia('(prefers-color-scheme: dark)')
+  function syncTheme() {
+    const mode = localStorage.getItem('vuepress-color-scheme')
+    if (mode !== 'dark' && mode !== 'light') document.documentElement.classList.toggle('dark', scheme.matches)
+  }
+  scheme.addEventListener('change', syncTheme)
+  syncTheme()
+  const links = [
+    ['/training','训练','配置模型与训练参数','M3 5h18M3 12h18M3 19h18M8 2v6m8 1v6m-9 1v6'],
+    ['/dataset/manage','数据集','整理图片与训练素材','M2 5h8l2 3h10v12H2Z'],
+    ['/dataset/tagger','智能打标','批量生成图片标签','M3 3h9l10 10-9 9L3 12ZM8 8h.1'],
+    ['/dataset/editor','标签编辑','校对与修改标注','M4 16 16 4l4 4L8 20H4ZM13 7l4 4'],
+    ['/tasks','任务','查看队列、日志与进度','M3 3v18h18M7 15l5-6 4 3 5-7'],
+    ['/settings/engines','训练引擎','安装、检查与修复环境','M5 5h14v14H5ZM9 9h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3']
+  ]
+  function mount() {
+    const home = document.querySelector('.home-page')
+    if (!home || home.querySelector('.kn-home') || !home.querySelector('.home-showcase')) return
+    const nav = document.createElement('nav')
+    nav.className = 'kn-home'
+    nav.setAttribute('aria-label','训练工作台')
+    nav.innerHTML = '<h1>训练工作台</h1><div class="kn-grid">' + links.map(([href,title,hint,path]) =>
+      '<a href="'+href+'"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg><span aria-hidden="true">↗</span><strong>'+title+'</strong><small>'+hint+'</small></a>'
+    ).join('') + '</div><button type="button" aria-expanded="false">展开原版首页</button>'
+    const button = nav.querySelector('button')
+    button.onclick = () => {
+      const expand = button.getAttribute('aria-expanded') === 'false'
+      button.setAttribute('aria-expanded',String(expand))
+      button.textContent = expand ? '收起原版首页' : '展开原版首页'
+    }
+    home.prepend(nav)
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    mount()
+    const app = document.getElementById('app')
+    if (app) new MutationObserver(records => {
+      if (records.some(r => Array.from(r.addedNodes).some(n => n.nodeType === 1 && (n.matches('.home-page') || n.querySelector('.home-page'))))) mount()
+    }).observe(app,{childList:true,subtree:true})
+  })
+})()
+</script>

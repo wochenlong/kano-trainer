@@ -1,6 +1,16 @@
 # kano-trainer
 为 Kano 接入 Next Trainer，让用户在 Kano 中轻松完成数据集处理、智能打标和 LoRA 训练。
 
+## Kano 嵌入模式（0.3.0）
+
+在「配置 → 运行与加速 → 训练服务」开关 Kano 嵌入模式，保存后重启。默认开启。关闭后仍使用 Kano 启动参数，页面恢复训练器原有布局。
+
+- 概览每 8 秒读取运行中的本机服务，展示训练进度、任务队列、显存和 Kohya 状态。点「打开工作台」进入应用内 WebUI。
+- 首页提供训练、数据集、智能打标、标签编辑、任务与引擎入口。点「展开原版首页」可查看原有内容。紧凑侧栏在窄窗口下切换为原有抽屉导航。
+- 主题默认跟随 WebView 报告的系统配色，尊重训练器已保存的深浅色选择。Kano 单独设置的主题如果未传给 WebView，内外配色可能不同。新增快捷入口使用中文。
+- 启动时仅复制 frontend/dist 到进程临时目录，通过 MIKAZUKI_FRONTEND_DIST 加载，原仓库不写入嵌入代码。同一服务端口的外部浏览器也显示嵌入版。已有自定义前端路径或复制失败时回退原界面。强制终止进程时可能留下系统临时目录 kano-next-*。
+- 使用独立测试目录准备好训练器后，执行 node smoke.mjs --original 验证关闭模式。Windows 安装 Edge 的环境中可执行 npm install --prefix .validation/browser playwright-core，再执行 node smoke.mjs --ui 检查六个路由、窄屏与配色切换。
+
 ## 使用范围
 
 这是独立开发的 Kano 插件，当前为本地验证版。面向 Kano 1.0.5、插件 SDK 1.4.0，配方声明支持 Windows 和 Linux x64。实际启动验证在 Windows x64 上完成。

@@ -2,10 +2,10 @@
   "manifestVersion": 1,
   "id": "next-trainer",
   "name": "Next Trainer",
-  "version": "0.2.3",
-  "description": "新装 Next Trainer 后首次启动自动安装 Kohya。导入现有目录保留原有环境。",
+  "version": "0.3.0",
+  "description": "内嵌 Next Trainer 训练工作台，支持数据集、打标和任务监控。新装自动初始化 Kohya，导入保留原环境。",
   "author": "Next Trainer",
-  "homepage": "https://github.com/wochenlong/lora-scripts-next",
+  "homepage": "https://github.com/wochenlong/kano-trainer",
   "engines": {
     "kano": "^1.0.5",
     "pluginSdk": "^1.4.0"

@@ -11,7 +11,8 @@ assert.ok(config?.pythonPath,'请先准备 .validation/trainer 和 venv')
 const p=plugin.app.launchProvider
 const port=39217
 const url=p.getWebViewUrl({port})
-const args=[...p.entry.prelude(),p.entry.script,p.params[0].cli.arg,String(port),
+const original=process.argv.includes('--original')
+const args=[...p.entry.prelude({params:{kanoEmbed:!original}}),p.entry.script,p.params[0].cli.arg,String(port),
   ...p.bindings().args.flatMap(a=>[a.arg,...(a.values||[]).map(x=>x.literal)])]
 const child=spawn(config.pythonPath,args,{cwd,windowsHide:true,stdio:'inherit'})
 try {
@@ -23,7 +24,10 @@ try {
     if(response) break
   }
   assert.ok(response?.ok,'首页不可用')
-  assert.match(await response.text(),/<html/i)
+  const html=await response.text()
+  assert.match(html,/<html/i)
+  assert.equal(html.includes('kano-next'),!original)
+  if(process.argv.includes('--ui')) await (await import('./ui-smoke.mjs')).verifyUI(url)
   const base=url+'/api/engines/kohya/'
   const status=await (await fetch(base+'status')).json()
   console.log('Kohya',status.status,status.data?.state)

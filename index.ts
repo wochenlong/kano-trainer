@@ -1,9 +1,11 @@
+import { Overview } from './overview'
+import { prelude } from './embed'
 import { definePlugin, type PluginApi, type InstallRecipe } from '@syncshio/kano-plugin-sdk'
 
 const repo = 'https://github.com/wochenlong/lora-scripts-next'
 const install: InstallRecipe = {
   schemaVersion: 1, id: 'next-trainer-main', name: 'Next Trainer + Kohya', pluginId: 'next-trainer',
-  version: '0.2.3', kind: 'app',
+  version: '0.3.0', kind: 'app',
   platforms: [{ os: 'windows', arch: 'amd64' }, { os: 'linux', arch: 'amd64' }],
   install: {
     steps: [
@@ -35,6 +37,11 @@ async function detect(path: string, api: PluginApi) {
 export default definePlugin({
   recipes: [install],
   activate(api) {
+    api.contribute.slot({
+      id: 'trainer-status', slot: 'app:overview:sections', label: '训练工作台',
+      icon: 'i-lucide-activity', component: Overview,
+      visibleWhen: ({app}) => app?.pluginId === 'next-trainer'
+    })
     const busy = new Set<string>()
     const subscription = api.appLifecycle.on('launch:ready', async ({appId, webUrl}) => {
       if (busy.has(appId) || !api.apps.list().some(a => a.id === appId && a.pluginId === 'next-trainer')) return
@@ -94,12 +101,13 @@ export default definePlugin({
     python: { minVersion: '3.10', candidates },
     webview: { urlTemplate:'http://127.0.0.1:{port}', defaultPort: port, portParamId:'port', autoOpen:true },
     launchProvider: {
-      entry: { type:'python', script:'gui.py', prelude: () => ['-u'] },
+      entry: { type:'python', script:'gui.py', prelude },
       dependencies: { files: [{ path: 'requirements.txt' }] },
       groups: [{ id:'server', label:'训练服务' }],
       params: [{ id:'port', label:'Web UI 端口', group:'server', type:'number',
         min:1024, max:65535, integer:true, default:port,
-        cli:{arg:'--port',format:'value',when:'always'} }],
+        cli:{arg:'--port',format:'value',when:'always'} },
+        {id:'kanoEmbed',label:'Kano 嵌入模式',group:'server',type:'boolean',default:true,cli:()=>[]}],
       ownedArgs: ['--host','--no-open-browser','--port-conflict','--skip-prepare-environment','--disable-train-monitor','--disable-tensorboard'],
       bindings: () => ({ args: [
         {arg:'--host',format:'values',values:[{literal:'127.0.0.1'}],when:'always'},
